@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contabilità SuperSmart</title>
+
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="manifest" href="manifest.json" />
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js");
+    }
+  </script>
+
+  <script src="chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <!-- Drawer -->
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header">
+      <strong>Contabilità</strong>
+      <button id="drawerClose" aria-label="Chiudi">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <button class="drawer-link" data-tab="vendite">Vendite</button>
+      <button class="drawer-link" data-tab="spese">Spese</button>
+      <button class="drawer-link" data-tab="riepilogo">Riepilogo</button>
+      <button class="drawer-link" data-tab="backup">Backup</button>
+      <hr />
+      <div class="switch">
+        <input type="checkbox" id="darkToggle" />
+        <label for="darkToggle">Tema scuro</label>
+      </div>
+    </nav>
+  </aside>
+  <div id="scrim" class="scrim" hidden></div>
+
+  <header class="appbar">
+    <button id="menuToggle" class="icon-btn" aria-label="Menu">☰</button>
+    <h1>Contabilità SuperSmart</h1>
+    <div class="appbar-actions">
+      <button id="darkToggleTop" class="icon-btn" title="Tema scuro" aria-label="Tema scuro">🌓</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tabs (solo indicatori visuali, la nav è nel drawer) -->
+    <nav class="tabs">
+      <button class="tab-button active" data-tab="vendite">Vendite</button>
+      <button class="tab-button" data-tab="spese">Spese</button>
+      <button class="tab-button" data-tab="riepilogo">Riepilogo</button>
+      <button class="tab-button" data-tab="backup">Backup</button>
+    </nav>
+
+    <!-- VENDITE -->
+    <section id="vendite" class="tab active">
+      <h2>Vendite</h2>
+      <form id="formVendite" class="card" autocomplete="off">
+        <div class="row">
+          <label>Data
+            <input type="date" id="v-data" required />
+          </label>
+          <label>Descrizione
+            <input type="text" id="v-desc" placeholder="Es. Fattura 123" required />
+          </label>
+        </div>
+        <div class="row">
+          <label>Importo netto (€)
+            <input type="text" id="v-netto" inputmode="decimal" placeholder="Es. 100 o 25*3" required />
+          </label>
+          <label>Aliquota IVA (%)
+            <input type="number" id="v-iva" step="0.01" min="0" value="22" required />
+          </label>
+        </div>
+        <button type="submit" class="primary">Aggiungi vendita</button>
+      </form>
+      <div class="table-wrapper">
+        <table id="tableVendite">
+          <thead>
+          <tr>
+            <th>Data</th><th>Descrizione</th><th>Netto (€)</th>
+            <th>IVA %</th><th>IVA (€)</th><th>Totale (€)</th><th></th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SPESE -->
+    <section id="spese" class="tab">
+      <h2>Spese</h2>
+      <form id="formSpese" class="card" autocomplete="off">
+        <div class="row">
+          <label>Data
+            <input type="date" id="s-data" required />
+          </label>
+          <label>Descrizione
+            <input type="text" id="s-desc" placeholder="Es. Acquisto materiali" required />
+          </label>
+        </div>
+        <div class="row">
+          <label>Importo netto (€)
+            <input type="text" id="s-netto" inputmode="decimal" placeholder="Es. 80 o 20*4" required />
+          </label>
+          <label>Aliquota IVA (%)
+            <input type="number" id="s-iva" step="0.01" min="0" value="22" required />
+          </label>
+        </div>
+        <button type="submit" class="primary">Aggiungi spesa</button>
+      </form>
+      <div class="table-wrapper">
+        <table id="tableSpese">
+          <thead>
+          <tr>
+            <th>Data</th><th>Descrizione</th><th>Netto (€)</th>
+            <th>IVA %</th><th>IVA (€)</th><th>Totale (€)</th><th></th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- RIEPILOGO -->
+    <section id="riepilogo" class="tab">
+      <h2>Riepilogo</h2>
+
+      <div class="card row wrap gap">
+        <div class="row">
+          <label>Dal:
+            <input type="date" id="dateStart" />
+          </label>
+          <label>Al:
+            <input type="date" id="dateEnd" />
+          </label>
+        </div>
+        <div class="row gap">
+          <button id="btnFilter" class="secondary">Filtra</button>
+          <button id="btnClearFilter" class="secondary">Pulisci filtro</button>
+          <button id="btnCSV" class="secondary">Esporta CSV</button>
+        </div>
+        <div class="row gap quick-filters">
+          <button class="chip" data-range="week">Questa settimana</button>
+          <button class="chip" data-range="month">Questo mese</button>
+          <button class="chip" data-range="year">Quest’anno</button>
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="mini-card"><div class="label">Vendite nette</div><div class="value" id="v-netto-sum">€ 0,00</div></div>
+        <div class="mini-card"><div class="label">IVA vendite</div><div class="value" id="v-iva-sum">€ 0,00</div></div>
+        <div class="mini-card"><div class="label">Spese nette</div><div class="value" id="s-netto-sum">€ 0,00</div></div>
+        <div class="mini-card"><div class="label">IVA spese</div><div class="value" id="s-iva-sum">€ 0,00</div></div>
+        <div class="mini-card"><div class="label">Utile netto</div><div class="value" id="utile">€ 0,00</div></div>
+        <div class="mini-card"><div class="label">IVA da versare</div><div class="value" id="iva-versare">€ 0,00</div></div>
+        <div class="mini-card wide"><div class="label">Saldo finale</div><div class="value" id="saldo">€ 0,00</div></div>
+      </div>
+
+      <div class="chart-card"><h3>Saldo Cumulativo</h3><canvas id="chartSaldo"></canvas></div>
+      <div class="chart-card"><h3>Vendite vs Spese (Settimanale)</h3><canvas id="chartWeek"></canvas></div>
+      <div class="chart-card"><h3>Vendite vs Spese (Mensile)</h3><canvas id="chartMonth"></canvas></div>
+      <div class="chart-card"><h3>Vendite vs Spese (Annuale)</h3><canvas id="chartYear"></canvas></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="backup" class="tab">
+      <h2>Backup / Ripristino</h2>
+      <div class="card">
+        <button id="btnExport" class="secondary">Scarica backup (JSON)</button>
+        <label class="file-label">
+          <input id="fileImport" type="file" accept="application/json">
+          Ripristina da file JSON
+        </label>
+        <button id="btnReset" class="danger">Cancella tutti i dati</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAB -->
+  <button id="fabVendita" class="fab" title="Aggiungi vendita">＋</button>
+  <button id="fabSpesa" class="fab fab-alt" title="Aggiungi spesa">−</button>
+
+  <!-- Snackbar -->
+  <div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+</body>
+</html>

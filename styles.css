@@ -1,0 +1,180 @@
+/* ===========================
+   Design moderno + dark mode
+   =========================== */
+
+:root {
+  --bg: #f5f7fa;
+  --card: #ffffff;
+  --text: #1f2328;
+  --muted: #6a737d;
+  --primary: #1f6feb;
+  --primary-weak: #e0ecff;
+  --danger: #d1242f;
+  --danger-bg: #ffe4e6;
+  --border: #e6e6e6;
+  --shadow: 0 6px 20px rgba(0,0,0,.06);
+}
+
+body[data-theme="dark"] {
+  --bg: #0f141a;
+  --card: #151b22;
+  --text: #e6edf3;
+  --muted: #a9b1ba;
+  --primary: #58a6ff;
+  --primary-weak: #1a2a3a;
+  --danger: #ff7b86;
+  --danger-bg: #3a1a1e;
+  --border: #243041;
+  --shadow: 0 6px 20px rgba(0,0,0,.4);
+}
+
+/* Reset base */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* App bar */
+.appbar {
+  display: flex; align-items: center; gap: 10px;
+  position: sticky; top: 0; z-index: 50;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--primary), #3f8efc);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.appbar h1 { font-size: 18px; margin: 0; flex: 1; }
+.icon-btn {
+  background: transparent; border: none; color: inherit;
+  font-size: 22px; cursor: pointer; padding: 6px 10px; border-radius: 10px;
+}
+.icon-btn:hover { background: rgba(255,255,255,.12); }
+
+/* Drawer */
+.drawer { 
+  position: fixed; inset: 0 auto 0 0; width: 280px; background: var(--card);
+  transform: translateX(-100%); transition: transform .25s ease;
+  box-shadow: var(--shadow); z-index: 60;
+}
+.drawer.open { transform: translateX(0); }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 55; }
+.drawer-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.drawer-nav { padding: 10px 12px; }
+.drawer-link {
+  width: 100%; text-align: left; padding: 10px 12px; margin: 4px 0;
+  border: none; border-radius: 12px; cursor: pointer; font-weight: 600;
+  background: transparent; color: var(--text);
+}
+.drawer-link:hover { background: var(--primary-weak); }
+.switch { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+
+/* Tabs indicator (facoltativo) */
+.tabs {
+  display: flex; gap: 8px; padding: 10px; background: var(--card);
+  border-bottom: 1px solid var(--border); position: sticky; top: 56px; z-index: 40;
+}
+.tab-button {
+  flex: 1; padding: 10px; border: none; cursor: pointer; font-weight: 700;
+  border-radius: 999px; background: #eef2f7; color: #222;
+}
+body[data-theme="dark"] .tab-button { background: #1b2533; color: #cdd6df; }
+.tab-button.active { background: var(--primary); color: #fff; }
+
+/* Layout generico */
+main { padding: 10px; max-width: 1100px; margin: 0 auto; }
+.tab { display: none; padding: 14px 4px; }
+.tab.active { display: block; }
+
+/* Card */
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; margin: 14px 0; box-shadow: var(--shadow);
+}
+
+/* Form */
+.row { display: flex; gap: 12px; margin-bottom: 12px; }
+.row.wrap { flex-wrap: wrap; }
+.row.gap button { margin-right: 6px; }
+label { flex: 1; font-size: 14px; color: var(--text); }
+input[type="date"], input[type="number"], input[type="text"] {
+  width: 100%; margin-top: 6px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: transparent; color: var(--text);
+}
+
+/* Bottoni */
+button.primary, button.secondary, button.danger, .chip {
+  border: none; cursor: pointer; font-weight: 700; border-radius: 999px;
+  padding: 10px 14px; transition: transform .06s ease, opacity .2s;
+}
+button.primary { background: var(--primary); color: #fff; }
+button.secondary { background: var(--primary-weak); color: var(--primary); }
+button.danger { background: var(--danger-bg); color: var(--danger); }
+button:active { transform: scale(.98); }
+.chip { background: #e9eef7; color: #233; }
+body[data-theme="dark"] .chip { background: #1b2533; color: #cdd6df; }
+
+/* Tabelle */
+.table-wrapper {
+  overflow: auto; background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; box-shadow: var(--shadow);
+}
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); font-size: 14px; }
+td:last-child button {
+  background: transparent; color: var(--danger); font-size: 18px; cursor: pointer; border: none;
+}
+
+/* KPI Cards */
+.cards {
+  display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 12px;
+}
+.mini-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 14px; text-align: center; box-shadow: var(--shadow);
+}
+.mini-card.wide { grid-column: 1 / -1; }
+.mini-card .label { color: var(--muted); font-size: 12px; }
+.mini-card .value { font-size: 20px; font-weight: 800; margin-top: 6px; }
+
+/* Grafici */
+.chart-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; margin: 16px 0; height: 320px; box-shadow: var(--shadow);
+}
+
+/* File upload label */
+.file-label {
+  display: inline-block; margin-top: 10px; padding: 12px 16px;
+  border: 1px dashed var(--border); border-radius: 12px; color: var(--muted);
+}
+
+/* FAB */
+.fab {
+  position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px;
+  border-radius: 50%; border: none; font-size: 28px; color: #fff;
+  background: var(--primary); box-shadow: var(--shadow); cursor: pointer;
+}
+.fab-alt { right: 84px; background: #10b981; } /* verde */
+
+/* Snackbar */
+.snackbar {
+  position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+  bottom: 16px; background: #222; color: #fff; padding: 10px 14px; border-radius: 12px;
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s;
+}
+.snackbar.show {
+  opacity: 0.98; transform: translateX(-50%) translateY(0);
+}
+
+/* Responsività */
+@media (max-width: 640px) {
+  .row { flex-direction: column; }
+}
